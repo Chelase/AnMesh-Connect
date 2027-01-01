@@ -1,0 +1,87 @@
+{
+  "fixture": "service-cases-draft-1",
+  "now": "2030-01-01T12:00:00Z",
+  "defaults": {
+    "version": "demo-1",
+    "caller": "demo-user",
+    "target": "demo-source",
+    "services": ["export.status", "reminder.create"],
+    "permissions": ["write"]
+  },
+  "cases": [
+    {
+      "id": "read-only",
+      "context": {"permissions": ["read"]},
+      "steps": [
+        {"op": "query", "expect": {"events": ["called", "completed"], "error": null, "calls": 1}}
+      ]
+    },
+    {
+      "id": "missing-capability",
+      "context": {"permissions": ["read"], "services": ["reminder.create"]},
+      "steps": [
+        {"op": "query", "expect": {"events": ["rejected"], "error": "unsupported_service", "calls": 0}}
+      ]
+    },
+    {
+      "id": "display-only",
+      "context": {"permissions": ["display"]},
+      "steps": [
+        {"op": "request", "key": "a", "args": {"time": "2030-01-01T13:00:00", "timezone": "UTC"},
+         "expect": {"events": ["rejected"], "error": "permission_denied", "calls": 0}}
+      ]
+    },
+    {
+      "id": "read-cannot-write",
+      "context": {"permissions": ["read"]},
+      "steps": [
+        {"op": "request", "key": "a", "args": {"time": "2030-01-01T13:00:00", "timezone": "UTC"},
+         "expect": {"events": ["rejected"], "error": "permission_denied", "calls": 0}}
+      ]
+    },
+    {
+      "id": "missing-fields",
+      "steps": [
+        {"op": "request", "key": "a", "args": {"timezone": "UTC"},
+         "expect": {"events": ["rejected"], "error": "missing_time", "calls": 0}},
+        {"op": "request", "key": "b", "args": {"time": "2030-01-01T13:00:00"},
+         "expect": {"events": ["rejected"], "error": "missing_timezone", "calls": 0}}
+      ]
+    },
+    {
+      "id": "confirmed-retry",
+      "steps": [
+        {"op": "request", "key": "a", "args": {"time": "2030-01-01T13:00:00", "timezone": "UTC"},
+         "expect": {"events": ["awaiting_confirmation"], "error": null, "calls": 0}},
+        {"op": "confirm", "key": "a", "expect": {"events": ["confirmed", "called", "completed"], "error": null, "calls": 1}},
+        {"op": "request", "key": "a", "args": {"timezone": "UTC", "time": "2030-01-01T13:00:00"},
+         "expect": {"events": ["replayed"], "error": null, "calls": 1}},
+        {"op": "request", "key": "a", "args": {"time": "2030-01-01T14:00:00", "timezone": "UTC"},
+         "expect": {"events": ["rejected"], "error": "key_conflict", "calls": 1}}
+      ]
+    },
+    {
+      "id": "cancel-before-confirm",
+      "steps": [
+        {"op": "request", "key": "a", "args": {"time": "2030-01-01T13:00:00", "timezone": "UTC"},
+         "expect": {"events": ["awaiting_confirmation"], "error": null, "calls": 0}},
+        {"op": "cancel", "key": "a", "expect": {"events": ["cancelled"], "error": null, "calls": 0}},
+        {"op": "confirm", "key": "a", "expect": {"events": ["rejected"], "error": "cancelled", "calls": 0}}
+      ]
+    },
+    {
+      "id": "unknown-version",
+      "context": {"version": "demo-99", "permissions": ["read"]},
+      "steps": [
+        {"op": "query", "expect": {"events": ["rejected"], "error": "unsupported_version", "calls": 0}}
+      ]
+    },
+    {
+      "id": "unknown-permission",
+      "context": {"permissions": ["read", "unknown"]},
+      "steps": [
+        {"op": "query", "expect": {"events": ["rejected"], "error": "unknown_permission", "calls": 0}}
+      ]
+    }
+  ]
+}

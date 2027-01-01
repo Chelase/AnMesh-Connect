@@ -7,6 +7,11 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError
 
+if __package__:
+    from .service_cases import ServiceCases
+else:
+    from service_cases import ServiceCases
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
