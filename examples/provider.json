@@ -1,0 +1,15 @@
+{
+  "protocol_version": "0.1",
+  "device_id": "demo-source",
+  "capabilities": [],
+  "services": [
+    {
+      "id": "export.status",
+      "effect": "read"
+    },
+    {
+      "id": "export.cancel",
+      "effect": "write"
+    }
+  ]
+}

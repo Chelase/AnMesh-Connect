@@ -1,0 +1,12 @@
+{
+  "protocol_version": "0.1",
+  "device_id": "demo-display",
+  "capabilities": [
+    "projection_display"
+  ],
+  "display_blocks": [
+    "text",
+    "progress"
+  ],
+  "max_actions": 0
+}
